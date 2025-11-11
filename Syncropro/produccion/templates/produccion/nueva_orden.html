@@ -1,6 +1,6 @@
 {% extends 'autenticacion/dashboard.html' %}
-
-{% block title %}Nueva Orden de Producción - SynCroPro{% endblock %}
+{% load humanize %}
+{% block title %}Nueva Orden - SynCroPro{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -12,143 +12,158 @@
             <form method="post" id="orden-form" enctype="multipart/form-data">
                 {% csrf_token %}
 
-                <!-- Selección de cotización -->
-                <div class="row mb-4">
-                    <div class="col-md-8">
-                        <label for="cotizacion-select" class="form-label">Cargar desde cotización (opcional)</label>
-                        <select id="cotizacion-select" class="form-select">
-                            <option value="">Seleccione una cotización</option>
-                            {% for cotizacion in cotizaciones %}
-                                <option value="{{ cotizacion.id }}">#{{ cotizacion.numero }} - {{ cotizacion.cliente_nombre }}</option>
-                            {% empty %}
-                                <option value="">No hay cotizaciones disponibles</option>
-                            {% endfor %}
-                        </select>
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Errores en el formulario:</strong>
+                    <ul>
+                        {% for field in form %}
+                            {% if field.errors %}
+                                <li>{{ field.label }}: {{ field.errors|join:", " }}</li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-link"></i> Cargar desde Cotización (Opcional)</h6>
                     </div>
-                    <div class="col-md-4 d-flex align-items-end">
-                        <button type="button" id="cargar-cotizacion" class="btn btn-outline-primary">
-                            <i class="bi bi-download"></i> Cargar datos
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <label class="form-label">Seleccionar cotización</label>
+                                <select id="cotizacion-select" class="form-select">
+                                    <option value="">-- Seleccione una cotización --</option>
+                                    {% for cotizacion in cotizaciones %}
+                                        <option value="{{ cotizacion.id }}">#{{ cotizacion.numero }} - {{ cotizacion.cliente_nombre }} (${{ cotizacion.total|floatformat:0|intcomma }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="button" id="cargar-cotizacion" class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-download"></i> Cargar Datos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-person"></i> Datos del Cliente</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Número de Orden</label>
+                                <input type="text" class="form-control" value="{{ numero_generado }}" disabled>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estado *</label>
+                                {{ form.estado }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre del Cliente *</label>
+                                {{ form.cliente_nombre }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Razón Social</label>
+                                {{ form.razon_social }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">NIT</label>
+                                {{ form.nit }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Dirección</label>
+                                {{ form.direccion }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Teléfono *</label>
+                                {{ form.telefono }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Correo Electrónico *</label>
+                                {{ form.correo_electronico }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-hammer"></i> Detalles de Producción</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Tipo de Tablero *</label>
+                                {{ form.tipo_tablero }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Dimensiones *</label>
+                                {{ form.dimensiones }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Color *</label>
+                                {{ form.color }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Observaciones</label>
+                                {{ form.observaciones }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-link-45deg"></i> Cotización Relacionada</h6>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Seleccionar cotización (opcional)</label>
+                        {{ form.cotizacion }}
+                        <small class="form-text text-muted">Asocia esta orden a una cotización existente</small>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="bi bi-paperclip"></i> Archivo Adjunto</h6>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label">Subir archivo (plano, imagen, PDF)</label>
+                        {{ form.archivo }}
+                        <small class="form-text text-muted">Formatos: PDF, JPG, PNG, DWG, DXF (Máx 5MB)</small>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="bi bi-box-seam"></i> Materiales de Producción</h6>
+                        <button type="button" class="btn btn-primary btn-sm" id="add-material">
+                            <i class="bi bi-plus-circle"></i> Agregar Material
                         </button>
                     </div>
-                </div>
-
-                <hr>
-
-                <!-- Datos de la orden -->
-                <h5 class="text-primary mb-3">Datos de la Orden</h5>
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Número de orden</label>
-                        {{ form.numero }}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Estado</label>
-                        {{ form.estado }}
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Nombre del cliente</label>
-                        {{ form.cliente_nombre }}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Razón social</label>
-                        {{ form.razon_social }}
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">NIT</label>
-                        {{ form.nit }}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Dirección</label>
-                        {{ form.direccion }}
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Teléfono</label>
-                        {{ form.telefono }}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Correo electrónico</label>
-                        {{ form.correo_electronico }}
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Tipo de tablero</label>
-                        {{ form.tipo_tablero }}
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Dimensiones</label>
-                        {{ form.dimensiones }}
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Color</label>
-                        {{ form.color }}
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Observaciones</label>
-                    {{ form.observaciones }}
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Cotización relacionada</label>
-                    {{ form.cotizacion }}
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Archivo adjunto (plano, imagen, PDF, etc.)</label>
-                    {{ form.archivo }}
-                </div>
-
-                <hr>
-                
-                <!-- Materiales -->
-                <h5 class="text-primary mb-3">Materiales</h5>
-                {{ formset.management_form }}
-
-                <div id="materiales-formset">
-                    {% for form in formset %}
-                        <div class="card mb-3 material-form p-3">
-                            <div class="row">
-                                <div class="col-md-8 mb-2">
-                                    <label class="form-label">Nombre del material</label>
-                                    {{ form.nombre }}
-                                </div>
-                                <div class="col-md-3 mb-2">
-                                    <label class="form-label">Cantidad</label>
-                                    {{ form.cantidad }}
-                                </div>
-                                <div class="col-md-1 d-flex align-items-end mb-2">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-material">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <!-- Campos ocultos -->
-                            {{ form.id }}
-                            {{ form.DELETE }}
+                    <div class="card-body">
+                        <div id="materiales-container">
                         </div>
-                    {% endfor %}
+                    </div>
                 </div>
 
-                <button type="button" class="btn btn-outline-primary mt-2" id="add-material">
-                    <i class="bi bi-plus-circle"></i> Agregar Material
-                </button>
-
-                <div class="d-flex justify-content-end mt-4">
-                    <a href="{% url 'produccion:lista' %}" class="btn btn-secondary me-2">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'produccion:lista' %}" class="btn btn-secondary">
                         <i class="bi bi-x-circle"></i> Cancelar
                     </a>
                     <button type="submit" class="btn btn-success">
@@ -160,136 +175,116 @@
     </div>
 </div>
 
-<!-- Plantilla para nuevos formularios de materiales -->
-<template id="empty-material-form">
-    <div class="card mb-3 material-form p-3">
-        <div class="row">
-            <div class="col-md-8 mb-2">
-                <label class="form-label">Nombre del material</label>
-                <input type="text" name="materiales-__prefix__-nombre" class="form-control">
-            </div>
-            <div class="col-md-3 mb-2">
-                <label class="form-label">Cantidad</label>
-                <input type="number" name="materiales-__prefix__-cantidad" class="form-control" min="1" value="1">
-            </div>
-            <div class="col-md-1 d-flex align-items-end mb-2">
-                <button type="button" class="btn btn-sm btn-outline-danger remove-material">
-                    <i class="bi bi-trash"></i>
-                </button>
+<script>
+let materialIndex = 0;
+
+function crearMaterialHTML(index) {
+    return `
+        <div class="card mb-3 material-container p-3" data-material-index="${index}">
+            <div class="row">
+                <div class="col-md-1 d-flex align-items-center justify-content-center">
+                    <strong class="text-muted">#${index + 1}</strong>
+                </div>
+                <div class="col-md-7 mb-2">
+                    <label class="form-label">Nombre del material *</label>
+                    <input type="text" name="material_${index}_nombre" class="form-control material-nombre" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="form-label">Cantidad *</label>
+                    <input type="number" name="material_${index}_cantidad" class="form-control material-cantidad" min="1" value="1" required>
+                </div>
+                <div class="col-md-1 d-flex align-items-end mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-material" title="Eliminar material">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
             </div>
         </div>
-        
-        <!-- Campos ocultos -->
-        <input type="hidden" name="materiales-__prefix__-id" id="id_materiales-__prefix__-id">
-        <input type="hidden" name="materiales-__prefix__-DELETE" id="id_materiales-__prefix__-DELETE">
-    </div>
-</template>
+    `;
+}
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const formsetDiv = document.getElementById("materiales-formset");
-    const addButton = document.getElementById("add-material");
-    const totalForms = document.getElementById("id_materiales-TOTAL_FORMS");
-    const emptyFormTemplate = document.getElementById("empty-material-form");
-    const cotizacionSelect = document.getElementById("cotizacion-select");
-    const cargarCotizacionBtn = document.getElementById("cargar-cotizacion");
-    
-    // Función para actualizar índices
-    function updateFormsIndex() {
-        const forms = formsetDiv.querySelectorAll(".material-form");
-        totalForms.value = forms.length;
-        
-        forms.forEach((form, index) => {
-            form.querySelectorAll("input, select, textarea").forEach(el => {
-                if (el.name) {
-                    el.name = el.name.replace(/materiales-\d+-/, `materiales-${index}-`);
-                }
-                if (el.id) {
-                    el.id = el.id.replace(/id_materiales-\d+-/, `id_materiales-${index}-`);
-                }
-            });
-        });
-    }
-    
-    // Función para agregar event listeners a botones de eliminar
-    function addRemoveEventListeners() {
-        document.querySelectorAll(".remove-material").forEach(btn => {
-            btn.addEventListener("click", function() {
-                const form = this.closest(".material-form");
-                const deleteField = form.querySelector("input[name$='DELETE']");
-                
-                if (deleteField) {
-                    deleteField.value = "on";
-                    form.style.display = "none";
-                } else {
-                    form.remove();
-                    updateFormsIndex();
-                }
-            });
-        });
-    }
-    
-    // Agregar nuevo formulario de material
-    addButton.addEventListener("click", function() {
-        const total = parseInt(totalForms.value);
-        const newFormHtml = emptyFormTemplate.innerHTML.replace(/__prefix__/g, total);
-        const newForm = document.createElement("div");
-        newForm.innerHTML = newFormHtml;
-        
-        formsetDiv.appendChild(newForm);
-        totalForms.value = total + 1;
-        addRemoveEventListeners();
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('add-material').click();
+});
+
+document.getElementById('add-material').addEventListener('click', function() {
+    const container = document.getElementById('materiales-container');
+    const newMaterial = document.createElement('div');
+    newMaterial.innerHTML = crearMaterialHTML(materialIndex);
+    container.appendChild(newMaterial.firstElementChild);
+    materialIndex++;
+    actualizarEventListeners();
+});
+
+function actualizarEventListeners() {
+    document.querySelectorAll('.remove-material').forEach(btn => {
+        btn.replaceWith(btn.cloneNode(true));
     });
+    document.querySelectorAll('.remove-material').forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.closest('.material-container').remove();
+        });
+    });
+}
+
+document.getElementById('cargar-cotizacion').addEventListener('click', function() {
+    const cotizacionId = document.getElementById('cotizacion-select').value;
     
-    // Cargar datos desde cotización
-    cargarCotizacionBtn.addEventListener("click", function() {
-        const cotizacionId = cotizacionSelect.value;
-        if (!cotizacionId) {
-            alert("Por favor, seleccione una cotización.");
-            return;
-        }
-        
-        const url = "{% url 'produccion:ajax_cargar_cotizacion' 0 %}".replace('0', cotizacionId);
-        
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById("id_cliente_nombre").value = data.cliente_nombre || "";
-                document.getElementById("id_razon_social").value = data.razon_social || "";
-                document.getElementById("id_telefono").value = data.telefono || "";
-                document.getElementById("id_correo_electronico").value = data.correo_electronico || "";
-                document.getElementById("id_nit").value = data.nit || "";
-                document.getElementById("id_direccion").value = data.direccion || "";
-                document.getElementById("id_observaciones").value = data.descripcion || "";
-                document.getElementById("id_cotizacion").value = cotizacionId;
-
-                const forms = formsetDiv.querySelectorAll(".material-form");
-                forms.forEach(form => {
-                    const deleteField = form.querySelector("input[name$='DELETE']");
-                    if (deleteField) deleteField.value = "on";
-                    form.style.display = "none";
-                });
-
-                if (data.materiales && data.materiales.length > 0) {
-                    data.materiales.forEach(material => {
-                        addButton.click();
-                        const forms = formsetDiv.querySelectorAll(".material-form");
+    if (!cotizacionId) {
+        alert("⚠️ Por favor, seleccione una cotización primero.");
+        return;
+    }
+    
+    const url = "{% url 'produccion:ajax_cargar_cotizacion' 0 %}".replace('0', cotizacionId);
+    
+    const btn = this;
+    const btnOriginalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Cargando...';
+    btn.disabled = true;
+    
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                throw new Error(data.error);
+            }
+            
+            document.getElementById('id_cliente_nombre').value = data.cliente_nombre || "";
+            document.getElementById('id_razon_social').value = data.razon_social || "";
+            document.getElementById('id_telefono').value = data.telefono || "";
+            document.getElementById('id_correo_electronico').value = data.correo_electronico || "";
+            document.getElementById('id_nit').value = data.nit || "";
+            document.getElementById('id_direccion').value = data.direccion || "";
+            document.getElementById('id_cotizacion').value = cotizacionId;
+            
+            const container = document.getElementById('materiales-container');
+            container.innerHTML = '';
+            materialIndex = 0;
+            
+            if (data.materiales && data.materiales.length > 0) {
+                data.materiales.forEach((material, index) => {
+                    document.getElementById('add-material').click();
+                    setTimeout(() => {
+                        const forms = container.querySelectorAll('.material-container');
                         const lastForm = forms[forms.length - 1];
-                        lastForm.querySelector("input[name$='nombre']").value = material.nombre || "";
-                        lastForm.querySelector("input[name$='cantidad']").value = material.cantidad || 1;
-                    });
-                }
-
-                alert("Datos de la cotización cargados correctamente.");
-            })
-            .catch(error => {
-                console.error("Error:", error);
-                alert("Error al cargar los datos de la cotización.");
-            });
-    });
-    
-    // Inicializar event listeners
-    addRemoveEventListeners();
+                        if (lastForm) {
+                            lastForm.querySelector('.material-nombre').value = material.nombre || "";
+                            lastForm.querySelector('.material-cantidad').value = material.cantidad || 1;
+                        }
+                    }, 100);
+                });
+            }
+            
+            alert("✅ Datos de la cotización cargados correctamente.");
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("❌ Error al cargar los datos: " + error.message);
+        })
+        .finally(() => {
+            btn.innerHTML = btnOriginalText;
+            btn.disabled = false;
+        });
 });
 </script>
 {% endblock %}

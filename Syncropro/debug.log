@@ -1558,3 +1558,4 @@ Not Found: /favicon.ico
 Not Found: /favicon.ico
 - Broken pipe from ('127.0.0.1', 58944)
 "GET /dashboard/ HTTP/1.1" 200 7334
+"GET /dashboard/ HTTP/1.1" 200 7334

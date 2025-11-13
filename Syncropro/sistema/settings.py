@@ -33,7 +33,8 @@ INSTALLED_APPS = [
     'autenticacion',
     'cotizaciones',
     'produccion',
-    'diseno'
+    'diseno',
+    'ventas',
 ]
 
 MIDDLEWARE = [

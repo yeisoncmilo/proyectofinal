@@ -295,3 +295,5 @@ El equipo de SynCroPro
         if 'pdf_buffer' in locals():
             pdf_buffer.close()
     return redirect("cotizaciones:detalle", pk=pk)
+    
+    

@@ -11,7 +11,7 @@ urlpatterns = [
     path('logout/', vista_logout, name='logout'),
     path('dashboard/', dashboard, name='dashboard'),
     path('cotizaciones/', include('cotizaciones.urls')),
-    #path('ventas/', include('ventas.urls')),
+    path('ventas/', include('ventas.urls')),
     path('produccion/', include('produccion.urls')),
     path('diseno/', include('diseno.urls')),
     # Redireccionar la URL raíz al login
